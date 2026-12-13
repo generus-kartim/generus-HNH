@@ -1,0 +1,13 @@
+# Database configuration
+config/database.php
+
+# Environment files
+.env
+.env.*
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
