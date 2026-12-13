@@ -49,3 +49,39 @@ if (!$extracted) {
 }
 
 echo "Deploy success: files extracted\n";
+
+require __DIR__ . '/config/database.php';
+
+try {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS schema_migrations (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        migration VARCHAR(255) NOT NULL UNIQUE,
+        applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )");
+
+    $applied = $pdo->query("SELECT migration FROM schema_migrations")->fetchAll(PDO::FETCH_COLUMN);
+
+    $files = glob(__DIR__ . '/database/migrations/*.sql');
+    sort($files);
+
+    $ranNow = [];
+    foreach ($files as $file) {
+        $name = basename($file);
+        if (in_array($name, $applied, true)) {
+            continue;
+        }
+        $pdo->exec(file_get_contents($file));
+        $stmt = $pdo->prepare("INSERT INTO schema_migrations (migration) VALUES (?)");
+        $stmt->execute([$name]);
+        $ranNow[] = $name;
+    }
+
+    echo $ranNow
+        ? "Migrations applied: " . implode(', ', $ranNow) . "\n"
+        : "No new migrations\n";
+
+} catch (Exception $e) {
+    http_response_code(500);
+    echo "Migration failed: " . $e->getMessage() . "\n";
+    exit;
+}
