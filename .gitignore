@@ -1,6 +1,9 @@
 # Database configuration
 config/database.php
 
+# Deploy webhook secret
+config/deploy_secret.php
+
 # Environment files
 .env
 .env.*
