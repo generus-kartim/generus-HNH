@@ -10,10 +10,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Trigger deploy webhook
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create deploy archive
+        run: git archive --format=zip -o deploy.zip HEAD
+
+      - name: Upload and deploy
         run: |
           response=$(curl -s -o response.txt -w "%{http_code}" -X POST \
             -H "X-Deploy-Token: ${{ secrets.DEPLOY_TOKEN }}" \
+            -F "file=@deploy.zip" \
             "${{ secrets.DEPLOY_WEBHOOK_URL }}")
           cat response.txt
           if [ "$response" -ne 200 ]; then

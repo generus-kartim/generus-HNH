@@ -2,8 +2,10 @@
 /**
  * File: deploy-hook.php
  * Deskripsi: Endpoint webhook untuk auto-deploy dari GitHub Actions.
- * Dipanggil via HTTPS POST dengan header X-Deploy-Token yang cocok,
- * lalu menjalankan 'git pull' di folder ini.
+ * Menerima file zip hasil 'git archive' via HTTPS POST, lalu
+ * mengekstraknya untuk menimpa file di folder ini.
+ * Tidak menggunakan exec()/shell_exec() agar aman di shared hosting
+ * yang membatasi fungsi shell.
  */
 
 header('Content-Type: text/plain');
@@ -24,17 +26,26 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-chdir(__DIR__);
-
-$output = [];
-$returnCode = 0;
-
-exec('git pull origin master 2>&1', $output, $returnCode);
-
-if ($returnCode !== 0) {
-    http_response_code(500);
-    echo "Deploy failed:\n" . implode("\n", $output);
+if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
+    http_response_code(400);
+    echo "No file uploaded or upload error (code: " . ($_FILES['file']['error'] ?? 'none') . ")\n";
     exit;
 }
 
-echo "Deploy success:\n" . implode("\n", $output);
+$zip = new ZipArchive();
+if ($zip->open($_FILES['file']['tmp_name']) !== true) {
+    http_response_code(500);
+    echo "Failed to open uploaded archive\n";
+    exit;
+}
+
+$extracted = $zip->extractTo(__DIR__);
+$zip->close();
+
+if (!$extracted) {
+    http_response_code(500);
+    echo "Failed to extract archive\n";
+    exit;
+}
+
+echo "Deploy success: files extracted\n";
