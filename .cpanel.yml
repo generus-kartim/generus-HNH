@@ -1,0 +1,5 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/u627878615/public_html/ppg/
+    - /bin/cp -R * $DEPLOYPATH
