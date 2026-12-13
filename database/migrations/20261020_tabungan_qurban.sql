@@ -1,0 +1,27 @@
+CREATE TABLE akun_orang_tua (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    siswa_id INT NOT NULL UNIQUE,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    aktif TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (siswa_id) REFERENCES siswa(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE tabungan_qurban (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    siswa_id INT NOT NULL,
+    tanggal DATE NOT NULL,
+    nominal DECIMAL(12,2) NOT NULL,
+    catatan VARCHAR(255) DEFAULT NULL,
+    created_by INT DEFAULT NULL,
+    updated_by INT DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_tabungan_tanggal (tanggal),
+    INDEX idx_tabungan_siswa_tanggal (siswa_id, tanggal),
+    FOREIGN KEY (siswa_id) REFERENCES siswa(id) ON DELETE CASCADE,
+    FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
